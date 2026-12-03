@@ -15,8 +15,10 @@
    PICTURE: flipbook 3D renderizado quadro a quadro (180 quadros) preso à rolagem.
    COLOUR+TYPE: creme do cenário, vermelho veludo dominante, verde pinho de apoio, dourado de acento. Jost + Manrope.
    LAYOUT: cena em tela cheia → vitrine em grade com fotos reais → visite a loja → rodapé. */
-:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#16110f);--card:light-dark(#fffdf9,#221a17);--ink:light-dark(#2a1d1a,#f3e9df);--mute:light-dark(#76655d,#b9a89c);--line:light-dark(#e6dbcf,#3a2e29);--red:#8f1117;--red2:light-dark(#8f1117,#e0505a);--pine:light-dark(#1f4a36,#7fb596);--gold:#c99a3e;--chip:light-dark(#efe6db,#2c221e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--red:#8f1117;--gold:#c99a3e;color-scheme:light;--is-dark:0;--bg:#f6f1ea;--card:#fffdf9;--ink:#2a1d1a;--mute:#76655d;--line:#e6dbcf;--red2:#8f1117;--pine:#1f4a36;--chip:#efe6db}
+/* tema: escolha no botão (data-stk) > tema do visualizador (data-theme) > sistema */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-stk=light]){color-scheme:dark;--is-dark:1;--bg:#16110f;--card:#221a17;--ink:#f3e9df;--mute:#b9a89c;--line:#3a2e29;--red2:#e0505a;--pine:#7fb596;--chip:#2c221e}}
+:root[data-theme=dark]:not([data-stk=light]),:root[data-stk=dark]{color-scheme:dark;--is-dark:1;--bg:#16110f;--card:#221a17;--ink:#f3e9df;--mute:#b9a89c;--line:#3a2e29;--red2:#e0505a;--pine:#7fb596;--chip:#2c221e}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;overflow-x:clip;overscroll-behavior-x:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -27,7 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{var t=localStorage.getItem('stk-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('stk-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-stk',t)}catch(e){}</script>
 </head>
 <body>
 
@@ -230,7 +232,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Tema claro / escuro ---------- */
 const root = document.documentElement, sysDark = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+const isDark = () => getComputedStyle(root).getPropertyValue('--is-dark').trim() === '1';
 function syncTheme(){
   const d = isDark(), b = $('#themeBtn');
   root.classList.toggle('is-dark', d);
@@ -239,11 +241,11 @@ function syncTheme(){
 }
 $('#themeBtn').addEventListener('click', () => {
   const next = isDark() ? 'light' : 'dark';
-  root.dataset.theme = next; try { localStorage.setItem('stk-theme', next); } catch(e) {}
+  root.setAttribute('data-stk', next); try { localStorage.setItem('stk-theme', next); } catch(e) {}
   syncTheme();
 });
 sysDark.addEventListener('change', syncTheme);
-new MutationObserver(syncTheme).observe(root, {attributes:true, attributeFilter:['data-theme']});
+new MutationObserver(syncTheme).observe(root, {attributes:true, attributeFilter:['data-theme','data-stk']});
 syncTheme();
 
 /* ---------- Flipbook ---------- */
