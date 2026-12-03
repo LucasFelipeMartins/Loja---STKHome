@@ -18,7 +18,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#16110f);--card:light-dark(#fffdf9,#221a17);--ink:light-dark(#2a1d1a,#f3e9df);--mute:light-dark(#76655d,#b9a89c);--line:light-dark(#e6dbcf,#3a2e29);--red:#8f1117;--red2:light-dark(#8f1117,#e0505a);--pine:light-dark(#1f4a36,#7fb596);--gold:#c99a3e;--chip:light-dark(#efe6db,#2c221e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px}
+html{scroll-padding-top:80px;overflow-x:clip;overscroll-behavior-x:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Jost,Manrope,sans-serif;font-weight:500;line-height:1.08;text-wrap:balance;margin:0}
 a{color:inherit}
@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .hero{position:relative;height:520vh;background:#f6f1ea}
-.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#f6f1ea}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#f6f1ea;touch-action:pan-y}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fade{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none}
 .cap{position:absolute;left:0;right:0;padding:0 max(6vw,20px);text-align:center;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s;pointer-events:none}
@@ -77,7 +77,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .load .bar{width:90px;height:4px;border-radius:2px;background:#eadfd2;overflow:hidden}
 .load .bar b{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
 .load.done{opacity:0}
-@supports (height:1lvh){.hintbox{bottom:calc(max(3vh,20px) + 100lvh - 100svh)}.note{bottom:calc(12px + 100lvh - 100svh)}}
 .note{position:absolute;right:14px;bottom:12px;font-size:12px;color:#8b766c}
 </style>
 <section class="hero" id="inicio" aria-label="Abertura animada: a câmera entra no saco de Natal">
@@ -161,7 +160,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <style>
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(20,8,6,.45);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+.dwrap{position:fixed;inset:0;z-index:61;overflow:hidden;pointer-events:none}
+.drawer{position:absolute;top:0;right:0;bottom:0;pointer-events:auto;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
 .drawer.on{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 50px -30px rgba(0,0,0,.4)}
 .dh{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
 .dh h2{font-size:24px}
@@ -193,11 +193,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 canvas.snow{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
 </style>
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Sacola de compras">
+<div class="dwrap"><aside class="drawer" id="drawer" aria-label="Sacola de compras">
   <div class="dh"><h2>Sua sacola</h2><button class="x" id="closeCart" aria-label="Fechar">×</button></div>
   <div class="items" id="items"></div>
   <div class="df"><div class="tot"><span>Total</span><b id="total">R$ 0,00</b></div><button class="go" id="checkout">Finalizar compra</button></div>
-</aside>
+</aside></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
   <h2 id="mt">Finalizar compra</h2>
   <p style="margin:0;color:var(--mute)">Total do pedido: <b id="mtotal" style="color:var(--ink)"></b></p>
@@ -386,6 +386,7 @@ function tick(){
   requestAnimationFrame(tick);
 }
 function onResize(){ size(); buildLights(); lightUp(); snowSize(); }
+const ro = new ResizeObserver(()=>{ size(); draw(Math.round(cur)); drawn = Math.round(cur); }); ro.observe(cv);
 addEventListener('resize', onResize);
 addEventListener('scroll', lightUp, {passive:true});
 onResize(); tick();
