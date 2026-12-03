@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f1ea">
 <title>STK Home — Natal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
@@ -53,8 +54,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="lights" aria-hidden="true"><svg id="lights" preserveAspectRatio="none"></svg></div>
 
 <style>
-.hero{position:relative;height:520vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#f6f1ea}
+.hero{position:relative;height:520vh;background:#f6f1ea}
+.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#f6f1ea}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fade{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none}
 .cap{position:absolute;left:0;right:0;padding:0 max(6vw,20px);text-align:center;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s;pointer-events:none}
@@ -67,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-aspect-ratio:9/10){.c1{top:92px;left:0;right:0;max-width:none;padding:0 22px;text-align:center;translate:none}.c1 h1{font-size:clamp(32px,9vw,44px)}.c1 p{margin:10px auto 0;font-size:15px;max-width:22em}}
 .c2,.c3{top:50%;translate:0 -50%;color:#fff;text-shadow:0 2px 18px rgba(60,0,4,.6)}
 .c2::before,.c3::before{content:"";position:absolute;left:50%;top:50%;width:min(760px,96vw);height:260px;translate:-50% -50%;z-index:-1;background:radial-gradient(closest-side,rgba(74,4,10,.5),rgba(74,4,10,0))}
-.hintbox{position:absolute;left:0;right:0;bottom:4.5vh;display:flex;justify-content:center;transition:opacity .5s;pointer-events:none}
+.hintbox{position:absolute;left:0;right:0;bottom:max(4.5vh,24px);display:flex;justify-content:center;transition:opacity .5s;pointer-events:none}
 .hint{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:24px;background:rgba(255,253,249,.8);font-size:14px;color:#6d5a52}
 .hint .m{width:22px;height:34px;border:1.6px solid #8b766c;border-radius:12px;position:relative}
 .hint .m::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--red);animation:wheel 1.8s infinite}
@@ -76,6 +77,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .load .bar{width:90px;height:4px;border-radius:2px;background:#eadfd2;overflow:hidden}
 .load .bar b{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
 .load.done{opacity:0}
+@supports (height:1lvh){.hintbox{bottom:calc(max(3vh,20px) + 100lvh - 100svh)}.note{bottom:calc(12px + 100lvh - 100svh)}}
 .note{position:absolute;right:14px;bottom:12px;font-size:12px;color:#8b766c}
 </style>
 <section class="hero" id="inicio" aria-label="Abertura animada: a câmera entra no saco de Natal">
@@ -159,8 +161,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <style>
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(20,8,6,.45);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 50px -30px rgba(0,0,0,.4)}
-.drawer.on{transform:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+.drawer.on{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 50px -30px rgba(0,0,0,.4)}
 .dh{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
 .dh h2{font-size:24px}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
@@ -240,7 +242,8 @@ function loadSet(k){
 }
 function size(){
   const dpr = Math.min(devicePixelRatio||1, 2);
-  cv.width = Math.round(cv.clientWidth*dpr); cv.height = Math.round(cv.clientHeight*dpr);
+  const w = Math.round(cv.clientWidth*dpr), h = Math.round(cv.clientHeight*dpr);
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; drawn = -1; }
   const k = pickSet(); if (k !== setKey){ setKey = k; loadSet(k); }
   drawn = -1;
 }
