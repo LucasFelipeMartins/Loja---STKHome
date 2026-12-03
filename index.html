@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STK Home — Natal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="frames/d/0000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/0000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+/* VOICE: aconchegante, delicado, boutique de casa no Natal — pouco texto, muito ar.
+   IDEA: a loja mora dentro do saco do Papai Noel; rolar a página é entrar nele.
+   PICTURE: flipbook 3D renderizado quadro a quadro (180 quadros) preso à rolagem.
+   COLOUR+TYPE: creme do cenário, vermelho veludo dominante, verde pinho de apoio, dourado de acento. Jost + Manrope.
+   LAYOUT: cena em tela cheia → vitrine em grade com fotos reais → visite a loja → rodapé. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#16110f);--card:light-dark(#fffdf9,#221a17);--ink:light-dark(#2a1d1a,#f3e9df);--mute:light-dark(#76655d,#b9a89c);--line:light-dark(#e6dbcf,#3a2e29);--red:#8f1117;--red2:light-dark(#8f1117,#e0505a);--pine:light-dark(#1f4a36,#7fb596);--gold:#c99a3e;--chip:light-dark(#efe6db,#2c221e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Jost,Manrope,sans-serif;font-weight:500;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;gap:20px;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.logo{display:flex;align-items:baseline;gap:8px;text-decoration:none;margin-right:auto}
+.logo b{font:600 22px/1 Jost,sans-serif;letter-spacing:.06em}
+.logo span{font-size:13px;color:var(--mute)}
+.nav{display:flex;gap:22px;font-size:15px}
+.nav a{text-decoration:none;color:var(--mute)}.nav a:hover{color:var(--ink)}
+.cartbtn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+.cartbtn i{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px Manrope;font-style:normal;display:none}
+.cartbtn.has i{display:block}
+.cartbtn.pop{animation:pop .45s ease}
+@keyframes pop{40%{transform:scale(1.18)}}
+.lights{position:fixed;top:68px;left:0;right:0;height:14px;z-index:39;pointer-events:none}
+.lights svg{width:100%;height:100%;display:block}
+@media(max-width:760px){.nav{display:none}.logo span{display:none}.lights{top:68px}}
+</style>
+<header class="top">
+  <a class="logo" href="#inicio"><b>STK HOME</b><span>decoração & presentes · Rio Pomba</span></a>
+  <nav class="nav"><a href="#vitrine">Natal</a><a href="#loja">Visite a loja</a></nav>
+  <button class="cartbtn" id="cartBtn" aria-label="Abrir sacola"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><i id="cartCount">0</i></button>
+</header>
+<div class="lights" aria-hidden="true"><svg id="lights" preserveAspectRatio="none"></svg></div>
+
+<style>
+.hero{position:relative;height:520vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#f6f1ea}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fade{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none}
+.cap{position:absolute;left:0;right:0;padding:0 max(6vw,20px);text-align:center;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s;pointer-events:none}
+.cap.on{opacity:1;transform:none}
+.cap h1{font-size:clamp(38px,6.4vw,76px);font-weight:500;letter-spacing:-.01em}
+.cap h2{font-size:clamp(28px,4.4vw,52px)}
+.cap p{max-width:34em;margin:14px auto 0;font-size:17px}
+.c1{top:50%;left:max(6vw,24px);right:auto;max-width:min(31vw,460px);padding:0;text-align:left;translate:0 -50%;color:#2a1d1a}
+.c1 h1{font-size:clamp(40px,4.6vw,66px)}.c1 p{margin-left:0;color:#6d5a52}
+@media (max-aspect-ratio:9/10){.c1{top:92px;left:0;right:0;max-width:none;padding:0 22px;text-align:center;translate:none}.c1 h1{font-size:clamp(32px,9vw,44px)}.c1 p{margin:10px auto 0;font-size:15px;max-width:22em}}
+.c2,.c3{top:50%;translate:0 -50%;color:#fff;text-shadow:0 2px 18px rgba(60,0,4,.6)}
+.c2::before,.c3::before{content:"";position:absolute;left:50%;top:50%;width:min(760px,96vw);height:260px;translate:-50% -50%;z-index:-1;background:radial-gradient(closest-side,rgba(74,4,10,.5),rgba(74,4,10,0))}
+.hintbox{position:absolute;left:0;right:0;bottom:4.5vh;display:flex;justify-content:center;transition:opacity .5s;pointer-events:none}
+.hint{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:24px;background:rgba(255,253,249,.8);font-size:14px;color:#6d5a52}
+.hint .m{width:22px;height:34px;border:1.6px solid #8b766c;border-radius:12px;position:relative}
+.hint .m::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--red);animation:wheel 1.8s infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(-3px)}30%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+.load{position:absolute;left:50%;top:84px;translate:-50% 0;display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:20px;background:rgba(255,253,249,.85);color:#6d5a52;font-size:13px;transition:opacity .6s}
+.load .bar{width:90px;height:4px;border-radius:2px;background:#eadfd2;overflow:hidden}
+.load .bar b{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.load.done{opacity:0}
+.note{position:absolute;right:14px;bottom:12px;font-size:12px;color:#8b766c}
+</style>
+<section class="hero" id="inicio" aria-label="Abertura animada: a câmera entra no saco de Natal">
+  <div class="stage">
+    <canvas id="flip"></canvas>
+    <div class="fade" id="fade"></div>
+    <div class="load" id="load"><span id="loadTxt">Preparando o Natal…</span><div class="bar"><b id="loadBar"></b></div></div>
+    <div class="cap c1 on" id="c1">
+      <h1>O Natal da STK Home</h1>
+      <p>Decoração, mesa posta e presentes que deixam a casa aconchegante.</p>
+    </div>
+    <div class="hintbox" id="hint"><div class="hint"><span class="m"></span>Role para abrir o saco</div></div>
+    <div class="cap c2" id="c2"><h2>Tudo o que deixa sua casa<br>mais bonita neste Natal…</h2></div>
+    <div class="cap c3" id="c3"><h2>…está aqui dentro.</h2></div>
+    <div class="note">Protótipo</div>
+  </div>
+</section>
+
+<style>
+.band{padding:clamp(44px,6vw,88px) 0}
+#vitrine{position:relative;z-index:2;margin-top:-55vh;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:0 -30px 60px -40px rgba(80,30,20,.25)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin-bottom:26px}
+.head h2{font-size:clamp(32px,4.2vw,48px)}
+.head p{margin:8px 0 0;color:var(--mute);max-width:36em}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips button{flex:none;height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;opacity:0;transform:translateY(26px) rotate(-.6deg);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.card.in{opacity:1;transform:none}
+.card:hover{box-shadow:0 14px 34px -18px rgba(70,20,10,.35)}
+.pic{aspect-ratio:4/5;position:relative;overflow:hidden;background:var(--chip)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.card:hover .pic img{transform:scale(1.05)}
+.tag{position:absolute;z-index:1;top:12px;left:12px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--red);color:#fff}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.info h3{font-size:18px;font-weight:500}
+.info small{color:var(--mute);font-size:13px}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px}
+.price{font-weight:700;font-size:17px;white-space:nowrap}
+.add{height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;transition:background .2s,transform .2s}
+.add:hover{transform:translateY(-1px)}.add.ok{background:var(--pine)}
+.sample{margin:22px 0 0;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.info{padding:10px 10px 12px}.info h3{font-size:15px;line-height:1.25}.info small:nth-of-type(2){display:none}.buy{flex-direction:column;align-items:stretch;gap:8px}.add{width:100%}.price{font-size:16px}.tag{top:8px;left:8px;font-size:11px}}
+</style>
+<section class="band" id="vitrine">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Natal 2026</h2><p>Escolha, pague com Pix ou cartão e retire na loja ou receba em casa, em Rio Pomba e região.</p></div>
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por categoria"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="sample">Fotos reais da STK Home. Preços ilustrativos deste protótipo: os valores finais são definidos pela loja.</p>
+  </div>
+</section>
+
+
+<style>
+.visit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.vbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.vbox h3{font-size:20px;margin-bottom:10px}
+.vbox p{margin:0;color:var(--mute)}
+.hours{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;color:var(--mute)}
+.hours b{color:var(--ink);font-weight:500}
+.vbox a{color:var(--red2);font-weight:700}
+footer{padding:36px 0 48px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<section class="band" id="loja">
+  <div class="wrap">
+    <div class="head"><div><h2>Visite a loja</h2><p>Venha ver as peças de perto, no centro de Rio Pomba.</p></div></div>
+    <div class="visit">
+      <div class="vbox"><h3>Endereço</h3><p>Av. Dr. José Neves, 386 — Centro<br>Rio Pomba, MG</p></div>
+      <div class="vbox"><h3>Horário</h3><div class="hours"><b>Seg a sex</b><span>8h30 às 19h</span><b>Sábado</b><span>8h30 às 13h</span><b>Domingo</b><span>Fechado</span></div></div>
+      <div class="vbox"><h3>Fale com a gente</h3><p>WhatsApp: <a href="https://wa.me/5532998627437">(32) 99862-7437</a><br>Instagram: <a href="https://www.instagram.com/stkhomerp">@stkhomerp</a></p></div>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© STK Home · Rio Pomba, MG</span><span>Protótipo de loja online</span></div></footer>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(20,8,6,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 50px -30px rgba(0,0,0,.4)}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:24px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.items{flex:1;overflow:auto;padding:8px 20px}
+.it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .th{width:56px;height:70px;border-radius:10px;overflow:hidden;background:var(--chip)}.it .th img{width:100%;height:100%;object-fit:cover;display:block}
+.it h4{margin:0;font-size:15px;font-weight:600}.it small{color:var(--mute)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.df{padding:18px 20px 22px;border-top:1px solid var(--line);display:grid;gap:12px}
+.tot{display:flex;justify-content:space-between;font-size:18px}.tot b{white-space:nowrap}
+.go{height:52px;border-radius:26px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px}
+.go:disabled{opacity:.4;cursor:default}
+.modal{position:fixed;left:50%;top:50%;z-index:62;width:min(460px,calc(100% - 28px));max-height:calc(100svh - 40px);overflow:auto;translate:-50% -46%;opacity:0;pointer-events:none;background:var(--bg);border-radius:22px;padding:24px;transition:opacity .3s,translate .3s}
+.modal.on{opacity:1;translate:-50% -50%;pointer-events:auto}
+.modal h2{font-size:26px;margin-bottom:6px}
+.opts{display:grid;gap:10px;margin:16px 0}
+.opts label{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--red)}
+.opts small{display:block;color:var(--mute)}
+.mrow{display:flex;gap:10px;flex-wrap:wrap}
+.mrow .go{flex:1;display:grid;place-items:center;text-decoration:none;padding:0 18px}
+.ghost{height:52px;padding:0 20px;border-radius:26px;border:1px solid var(--line);background:var(--card)}
+.ok{display:none;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--pine) 14%,transparent);color:var(--ink);margin-top:12px;font-size:14px}
+.toast{position:fixed;left:50%;top:86px;z-index:70;translate:-50% -10px;opacity:0;padding:12px 18px;border-radius:24px;background:var(--ink);color:var(--bg);font-size:14px;transition:.35s;pointer-events:none}
+.toast.on{opacity:1;translate:-50% 0}
+canvas.snow{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Sacola de compras">
+  <div class="dh"><h2>Sua sacola</h2><button class="x" id="closeCart" aria-label="Fechar">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="df"><div class="tot"><span>Total</span><b id="total">R$ 0,00</b></div><button class="go" id="checkout">Finalizar compra</button></div>
+</aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <h2 id="mt">Finalizar compra</h2>
+  <p style="margin:0;color:var(--mute)">Total do pedido: <b id="mtotal" style="color:var(--ink)"></b></p>
+  <div class="opts">
+    <label><input type="radio" name="pay" value="Pix" checked><span>Pix<small>Aprovação na hora</small></span></label>
+    <label><input type="radio" name="pay" value="Cartão"><span>Cartão de crédito<small>Em até 3x sem juros</small></span></label>
+  </div>
+  <div class="opts">
+    <label><input type="radio" name="ship" value="Retirar na loja" checked><span>Retirar na loja<small>Av. Dr. José Neves, 386</small></span></label>
+    <label><input type="radio" name="ship" value="Entrega em Rio Pomba"><span>Entrega em Rio Pomba<small>Combinada pelo WhatsApp</small></span></label>
+  </div>
+  <div class="mrow"><button class="ghost" id="mclose">Voltar</button><button class="go" id="pay">Pagar</button></div>
+  <div class="ok" id="okmsg">Este é um protótipo: no site final o pagamento acontece aqui mesmo. Por enquanto, dá para mandar o pedido direto para a loja: <a id="wa" href="#">enviar pelo WhatsApp</a>.</div>
+</div>
+<div class="toast" id="toast"></div>
+<canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Flipbook ---------- */
+const N = 180, cv = $('#flip'), cx = cv.getContext('2d');
+const sets = {}; let setKey = null, cur = 0, target = 0, drawn = -1;
+function pickSet(){ return innerWidth/innerHeight < 0.9 ? 'm' : 'd'; }
+function loadSet(k){
+  if (sets[k]) return sets[k];
+  const arr = new Array(N); let done = 0;
+  const bar = $('#loadBar'), txt = $('#loadTxt'), box = $('#load');
+  const order = [0]; for (let s=16; s>=1; s=s>>1) for (let i=0;i<N;i+=s) if(!order.includes(i)) order.push(i);
+  for (let i=0;i<N;i++) if(!order.includes(i)) order.push(i);
+  let q = 0; const par = 6;
+  const next = () => { if (q >= order.length) return; const i = order[q++]; const im = new Image();
+    im.decoding = 'async'; im.src = `frames/${k}/${String(i).padStart(4,'0')}.webp`;
+    im.onload = () => { arr[i] = im; done++; if (k===setKey){ bar.style.width = (done/N*100)+'%'; txt.textContent = 'Preparando o Natal… ' + Math.round(done/N*100) + '%'; if(done===N) box.classList.add('done'); drawn=-1; } next(); };
+    im.onerror = () => { done++; next(); };
+  };
+  for (let p=0;p<par;p++) next();
+  return sets[k] = arr;
+}
+function size(){
+  const dpr = Math.min(devicePixelRatio||1, 2);
+  cv.width = Math.round(cv.clientWidth*dpr); cv.height = Math.round(cv.clientHeight*dpr);
+  const k = pickSet(); if (k !== setKey){ setKey = k; loadSet(k); }
+  drawn = -1;
+}
+function nearest(arr, i){ for (let d=0; d<N; d++){ if (arr[i-d]) return arr[i-d]; if (arr[i+d]) return arr[i+d]; } return null; }
+function draw(i){
+  const im = nearest(sets[setKey], i); if (!im) return;
+  const W = cv.width, H = cv.height, s = Math.max(W/im.naturalWidth, H/im.naturalHeight);
+  const w = im.naturalWidth*s, h = im.naturalHeight*s;
+  cx.drawImage(im, (W-w)/2, (H-h)/2, w, h);
+}
+const hero = $('#inicio'), fade = $('#fade'), caps = [$('#c1'),$('#c2'),$('#c3')];
+function progress(){
+  const r = hero.getBoundingClientRect(), span = hero.offsetHeight - innerHeight;
+  return Math.min(1, Math.max(0, -r.top/span));
+}
+function captions(p){
+  caps[0].classList.toggle('on', p < 0.1);
+  caps[1].classList.toggle('on', p > 0.38 && p < 0.55);
+  caps[2].classList.toggle('on', p > 0.62 && p < 0.78);
+  $('#hint').style.opacity = p < 0.04 ? 1 : 0;
+  fade.style.opacity = Math.max(0, Math.min(1, (p-0.82)/0.08));
+}
+
+/* ---------- Garland lights (scroll progress) ---------- */
+const L = $('#lights'); let bulbs = [];
+function buildLights(){
+  const W = L.clientWidth, n = Math.max(12, Math.round(W/46)), cols = ['#d23b3b','#e8b84a','#3f8f5f','#f1e6d0'];
+  let s = `<path d="M0 3 ${Array.from({length:n},(_,i)=>`Q ${(i+.5)*W/n} 9 ${(i+1)*W/n} 3`).join(' ')}" fill="none" stroke="#6b5a4f" stroke-width="1" opacity=".55"/>`;
+  for (let i=0;i<n;i++){ const x=(i+.5)*W/n; s += `<circle class="b" cx="${x}" cy="8.5" r="3.4" fill="${cols[i%4]}" opacity=".22"/>`; }
+  L.setAttribute('viewBox', `0 0 ${W} 14`); L.innerHTML = s; bulbs = [...L.querySelectorAll('.b')];
+}
+function lightUp(){
+  const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const k = Math.round(p * bulbs.length);
+  bulbs.forEach((b,i)=>{ const on = i < k; b.setAttribute('opacity', on ? '1' : '.22'); b.style.filter = on ? 'drop-shadow(0 0 3px '+b.getAttribute('fill')+')' : ''; });
+}
+
+/* ---------- Products ---------- */
+const CATS = ['Todos','Árvores','Guirlandas','Enfeites e mesa posta'];
+const P = [
+  {id:1,n:'Guirlanda com ursinho',c:'Guirlandas',d:'Ursinho de vestido, laços listrados e borboleta',p:279.9,img:'guirlanda-ursinho',t:'Mais pedido'},
+  {id:2,n:'Árvore de Natal vermelha e verde',c:'Árvores',d:'Decorada com laços, pirulitos e ursinhos',p:1490,img:'arvore-vermelha'},
+  {id:3,n:'Centro de mesa com velas de LED',c:'Enfeites e mesa posta',d:'Flores vermelhas, frutinhas e borboleta',p:219.9,img:'centro-mesa',t:'Novo'},
+  {id:4,n:'Guirlanda Papai Noel',c:'Guirlandas',d:'Bico-de-papagaio, borboleta dourada e laço de veludo',p:239.9,img:'guirlanda-noel'},
+  {id:5,n:'Árvore de Natal champanhe',c:'Árvores',d:'Nevada, com laço e flores em tons de dourado',p:1690,img:'arvore-champanhe'},
+  {id:6,n:'Casal de ursos natalinos',c:'Enfeites e mesa posta',d:'Pelúcias com roupinhas listradas',p:159.9,img:'ursos'},
+  {id:7,n:'Guirlanda rosé com Papai Noel',c:'Guirlandas',d:'Flores rosé, bolinhas e Noel em tons pastel',p:259.9,img:'guirlanda-rose'},
+];
+const pic = (p) => `<img src="img/${p.img}.webp" alt="${p.n}" loading="lazy" decoding="async" width="640" height="800">`;
+let cat = 'Todos';
+const chips = $('#chips');
+chips.innerHTML = CATS.map(c=>`<button aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join('');
+chips.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; cat = b.dataset.c; chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); renderGrid(); });
+const io = new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} }),{threshold:.15});
+function renderGrid(){
+  const list = P.filter(p=>cat==='Todos'||p.c===cat);
+  $('#grid').innerHTML = list.map((p,i)=>`<article class="card" style="transition-delay:${(i%4)*70}ms">
+    <div class="pic">${p.t?`<span class="tag">${p.t}</span>`:''}${pic(p)}</div>
+    <div class="info"><small>${p.c}</small><h3>${p.n}</h3><small>${p.d}</small>
+    <div class="buy"><span class="price">${brl(p.p)}</span><button class="add" data-id="${p.id}">Adicionar</button></div></div></article>`).join('');
+  $('#grid').querySelectorAll('.card').forEach(c=>io.observe(c));
+}
+renderGrid();
+
+/* ---------- Cart ---------- */
+let cart = []; try { cart = JSON.parse(localStorage.getItem('stk-cart-v2')||'[]').filter(c=>P.some(p=>p.id===c.id)); } catch(e) {}
+const save = () => { try { localStorage.setItem('stk-cart-v2', JSON.stringify(cart)); } catch(e) {} };
+const total = () => cart.reduce((s,c)=>s + P.find(p=>p.id===c.id).p*c.q, 0);
+function renderCart(){
+  const n = cart.reduce((s,c)=>s+c.q,0);
+  $('#cartCount').textContent = n; $('#cartBtn').classList.toggle('has', n>0);
+  $('#items').innerHTML = cart.length ? cart.map(c=>{ const p = P.find(x=>x.id===c.id); return `<div class="it">
+    <div class="th">${pic(p)}</div>
+    <div><h4>${p.n}</h4><small>${brl(p.p)}</small></div>
+    <div class="qty"><button data-d="-1" data-id="${p.id}" aria-label="Diminuir">−</button><span>${c.q}</span><button data-d="1" data-id="${p.id}" aria-label="Aumentar">+</button></div></div>`; }).join('')
+    : `<div class="empty">Sua sacola está vazia.<br>Que tal começar pelas guirlandas?</div>`;
+  $('#total').textContent = brl(total()); $('#checkout').disabled = !cart.length; save();
+}
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>el.classList.remove('on'), 1800); }
+$('#grid').addEventListener('click', e=>{
+  const b = e.target.closest('.add'); if(!b) return;
+  const id = +b.dataset.id, f = cart.find(c=>c.id===id); f ? f.q++ : cart.push({id,q:1});
+  renderCart(); b.classList.add('ok'); b.textContent = 'Na sacola ✓';
+  setTimeout(()=>{ b.classList.remove('ok'); b.textContent = 'Adicionar'; }, 1400);
+  const cb = $('#cartBtn'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
+  toast(P.find(p=>p.id===id).n + ' foi para a sacola');
+});
+$('#items').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const c = cart.find(x=>x.id===+b.dataset.id); c.q += +b.dataset.d; if (c.q<=0) cart = cart.filter(x=>x!==c); renderCart();
+});
+const open = el => { el.classList.add('on'); $('#scrim').classList.add('on'); };
+const closeAll = () => ['#drawer','#modal','#scrim'].forEach(s=>$(s).classList.remove('on'));
+$('#cartBtn').onclick = () => open($('#drawer'));
+$('#closeCart').onclick = closeAll; $('#scrim').onclick = closeAll;
+addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(); });
+$('#checkout').onclick = () => { $('#drawer').classList.remove('on'); $('#mtotal').textContent = brl(total()); $('#okmsg').style.display='none'; open($('#modal')); };
+$('#mclose').onclick = () => { $('#modal').classList.remove('on'); open($('#drawer')); };
+$('#pay').onclick = () => {
+  const pay = document.querySelector('input[name=pay]:checked').value, ship = document.querySelector('input[name=ship]:checked').value;
+  const lines = cart.map(c=>{ const p=P.find(x=>x.id===c.id); return `${c.q}x ${p.n} — ${brl(p.p*c.q)}`; });
+  const msg = `Olá, STK Home! Quero fazer este pedido:\n${lines.join('\n')}\nTotal: ${brl(total())}\nPagamento: ${pay}\n${ship}`;
+  $('#wa').href = 'https://wa.me/5532998627437?text=' + encodeURIComponent(msg);
+  $('#okmsg').style.display = 'block';
+};
+renderCart();
+
+/* ---------- Snow ---------- */
+const sc = $('#snow'), sx = sc.getContext('2d'); let flakes = [], SW = 0, SH = 0, sdpr = 1;
+function snowSize(){
+  sdpr = Math.min(devicePixelRatio||1, 2); SW = innerWidth; SH = innerHeight;
+  sc.width = SW*sdpr; sc.height = SH*sdpr; sx.setTransform(sdpr,0,0,sdpr,0,0);
+  const n = SW < 600 ? 16 : 28;
+  flakes = Array.from({length:n}, () => ({x:Math.random()*SW, y:Math.random()*SH, r:1+Math.random()*2.4, v:.18+Math.random()*.35, a:Math.random()*6.28, w:.004+Math.random()*.008, star:Math.random()<.25}));
+}
+function snowDraw(dy){
+  sx.clearRect(0,0,SW,SH);
+  for (const f of flakes){
+    if (!reduce){ f.y += f.v + dy*0.04; f.a += f.w; f.x += Math.sin(f.a)*.3; }
+    if (f.y > SH+6) { f.y = -6; f.x = Math.random()*SW; } if (f.y < -8) f.y = SH+4;
+    if (f.x > SW+6) f.x = -6; if (f.x < -6) f.x = SW+6;
+    sx.save(); sx.translate(f.x, f.y);
+    if (f.star){ sx.rotate(f.a*.3); sx.strokeStyle = 'rgba(255,255,255,.95)'; sx.lineWidth = .9; sx.shadowColor = 'rgba(120,110,130,.45)'; sx.shadowBlur = 2;
+      for (let k=0;k<3;k++){ sx.rotate(Math.PI/3); sx.beginPath(); sx.moveTo(-f.r*1.8,0); sx.lineTo(f.r*1.8,0); sx.stroke(); } }
+    else { sx.fillStyle = 'rgba(255,255,255,.95)'; sx.shadowColor = 'rgba(120,110,130,.5)'; sx.shadowBlur = 3; sx.beginPath(); sx.arc(0,0,f.r,0,6.283); sx.fill(); }
+    sx.restore();
+  }
+}
+
+/* ---------- Loop ---------- */
+let lastY = scrollY;
+function tick(){
+  const p = progress(); target = Math.min(1, p/0.88)*(N-1);
+  cur += (target-cur) * (reduce ? 1 : 0.22);
+  const i = Math.round(cur);
+  if (i !== drawn || drawn < 0){ draw(i); drawn = i; }
+  captions(p);
+  const dy = scrollY - lastY; lastY = scrollY;
+  snowDraw(Math.max(-40, Math.min(40, dy)));
+  requestAnimationFrame(tick);
+}
+function onResize(){ size(); buildLights(); lightUp(); snowSize(); }
+addEventListener('resize', onResize);
+addEventListener('scroll', lightUp, {passive:true});
+onResize(); tick();
+}
+</script>
+</body>
+</html>
